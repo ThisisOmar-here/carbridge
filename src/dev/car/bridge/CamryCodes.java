@@ -3,7 +3,7 @@ package dev.car.bridge;
 import java.util.*;
 import java.util.regex.*;
 
-/** 2013 US Camry Hybrid. A profile ID, an adapter label and a live message are separate namespaces.
+/** 2013 Camry Hybrid. A profile ID, an adapter label and a live message are separate namespaces.
  * These hints never drive instruments or change the decoder. */
 final class CamryCodes {
     private CamryCodes(){}
@@ -72,7 +72,7 @@ final class CamryCodes {
         }
         return matches.isEmpty()?"No readable profile code. Box identity unknown.":String.join("\n\n",matches);
     }
-    // Same TW bitmap as the Camry launcher's Logic.doorMask. Never apply it to USB or JanCar data.
+    // The TW door bitmap. Never apply it to USB or JanCar data.
     static String doorNames(String value){
         Integer bits=number(value);
         if(bits==null||(bits&~0xf8)!=0)return "unknown";

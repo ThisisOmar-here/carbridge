@@ -147,7 +147,7 @@ public final class Main extends Activity {
         space(panel,8);
         panel.addView(label("Compare with the car while parked. Vendor values need confirmation. No reported event means unknown.",13,0xffedc490,false));
         space(panel,16);
-        panel.addView(label("2013 US CAMRY HYBRID",13,MINT,true));space(panel,4);
+        panel.addView(label("2013 CAMRY HYBRID",13,MINT,true));space(panel,4);
         panel.addView(label(CamryCodes.REFERENCES,15,SUB,false));
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Camry 2013 · box codes").setView(scroll)
             .setPositiveButton("Close",null).setNeutralButton("Rescan",null).create();

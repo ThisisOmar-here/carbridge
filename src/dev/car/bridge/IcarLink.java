@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Read-only link to the head unit's Jancar ICar service (com.jancar.services), no OBD needed.
- * Only getters and listener registration are called, the same transactions the Camry launcher uses.
+ * Only getters and listener registration are called.
  * No vehicle commands are sent. Tyre pressure is published raw, without a unit.
  */
 final class IcarLink implements ServiceConnection {

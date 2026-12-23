@@ -19,7 +19,7 @@ final class StressChecks {
     /** Car Info log lines: garbage, cut, huge, lowercase, odd lengths. Never throws, never invents a reading. */
     static void hiworld(){
         check(HiworldFrames.fromLine(null)==null&&HiworldFrames.fromLine("")==null&&HiworldFrames.fromLine("rev: 5AA5")==null);
-        byte[] door=HiworldFrames.fromLine("12-21 CanService: rev: 5AA50A1200008000000000000000AA");
+        byte[] door=HiworldFrames.fromLine("CanService: rev: 5AA50A1200008000000000000000AA");
         check(HiworldFrames.framed(door)&&HiworldFrames.command(door)==0x12);
         Map<String,String> d=HiworldFrames.decode(door);
         check(d.containsKey("frame.0x12")&&"10000000".equals(d.get("door_bits.candidate")));

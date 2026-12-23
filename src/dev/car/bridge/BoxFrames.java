@@ -3,7 +3,7 @@ package dev.car.bridge;
 import java.util.Arrays;
 
 /** Passive serial frame candidates. Never assigns vehicle meanings or transmits replies.
- * References and profile limitations are in DIRECT.md. */
+ */
 final class BoxFrames {
     interface Sink {void frame(String key,byte[] payload);}
     private final Sink sink;

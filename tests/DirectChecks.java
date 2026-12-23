@@ -29,7 +29,7 @@ final class DirectChecks {
         f.feed(pair,pair.length);check(seen.size()==6);
         byte[] large=new byte[260];large[0]=(byte)0xaa;large[1]=0x55;large[2]=(byte)255;large[259]=(byte)254;
         f.feed(large,260);check(seen.size()==7&&seen.get(6).length()==518);
-        // Captured byte layout from the project's earlier diagnostic screen. Changes are simulated.
+        // Example byte layout. Changes are simulated.
         SignalTrial t=new SignalTrial();
         check(!t.mark(0));
         byte[] door={0};

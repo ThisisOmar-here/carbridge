@@ -139,7 +139,7 @@ public class Checks {
         check(UnitFrames.getterFloat(Float.floatToIntBits(-1f))==null);
         check(UnitFrames.getterFloat(Float.floatToIntBits(Float.NaN))==null);
         check(UnitFrames.getterInt(-1)==null&&UnitFrames.getterInt(3)==3);
-        // Hybrid power flow, same mapping as the launcher.
+        // Hybrid power flow, as named by the reader.
         check("electric".equals(UnitFrames.flow(0,0,1,2)));check("regen".equals(UnitFrames.flow(0,0,2,1)));
         check("both".equals(UnitFrames.flow(1,0,1,0)));check("engine_charge".equals(UnitFrames.flow(0,1,0,1)));
         check("petrol".equals(UnitFrames.flow(1,0,0,0)));check("idle".equals(UnitFrames.flow(0,0,0,0)));
@@ -280,7 +280,7 @@ public class Checks {
         check(dev.car.bridge.Car.plausible(VIN) && !dev.car.bridge.Car.plausible("1M8GDM9AXKP04278O"));
         // A made-up 2013 Camry Hybrid VIN with a valid check digit, built from the documented pattern.
         String camry=null;
-        for(char c:"0123456789X".toCharArray()){String v="4T1BD1FK"+c+"DU123456";if(dev.car.bridge.Car.checkDigit(v))camry=v;}
+        for(char c:"0123456789X".toCharArray()){String v="4T1BD1FK"+c+"DU000000";if(dev.car.bridge.Car.checkDigit(v))camry=v;}
         dev.car.bridge.Car.Profile p=dev.car.bridge.Car.decode(camry,2026);
         check("Toyota".equals(p.make)&&"Camry Hybrid".equals(p.model)&&p.year==2013&&"Hybrid".equals(p.powertrain));
         check(dev.car.bridge.Car.year(VIN,2026)==1989);       // digit in position 7: 1980-2009 cycle
