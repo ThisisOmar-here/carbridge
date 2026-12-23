@@ -8,12 +8,12 @@ import static dev.car.bridge.Checks.check;
 /** Stress: hostile input, split streams, threads, long runs. Fixed seeds so a failure repeats. */
 final class StressChecks {
     static void run() throws Exception {
-        hiworld();
-        boxFuzz();
-        boxSplit();
-        trialThreads();
-        sensorsThreads();
-        soak();
+        step("log lines");hiworld();
+        step("random bytes");boxFuzz();
+        step("split messages");boxSplit();
+        step("switch test, many threads");trialThreads();
+        step("shared table, many threads");sensorsThreads();
+        step("one hour of messages");soak();
         for(String src:new String[]{"stress0","stress1","stress2","stress3","soak"})Sensors.drop(src);
     }
     /** Car Info log lines: garbage, cut, huge, lowercase, odd lengths. Never throws, never invents a reading. */
@@ -83,18 +83,25 @@ final class StressChecks {
             check(got.equals(whole));
         }
     }
+    static void step(String name){System.out.println("stress: "+name);}
+    /** Daemon threads, so a failed check ends the run instead of leaving it hanging. */
+    static ExecutorService pool(int threads){
+        return Executors.newFixedThreadPool(threads,r->{Thread d=new Thread(r,"checks");d.setDaemon(true);return d;});
+    }
+    /** A short pause, so looping threads cannot keep a shared lock away from the others. */
+    static void rest(){java.util.concurrent.locks.LockSupport.parkNanos(20_000);}
     /** Compare a switch while frames arrive from several threads. */
     static void trialThreads() throws Exception{
         SignalTrial t=new SignalTrial();
-        ExecutorService ex=Executors.newFixedThreadPool(6);
+        ExecutorService ex=pool(6);
         AtomicBoolean stop=new AtomicBoolean();
         List<Future<?>> fs=new ArrayList<>();
         for(int w=0;w<5;w++){final int id=w;fs.add(ex.submit(()->{
             Random r=new Random(id);long now=0;
-            while(!stop.get()){byte[] b=new byte[1+r.nextInt(16)];r.nextBytes(b);t.observe("k"+r.nextInt(40),b,now+=1);}
+            while(!stop.get()){byte[] b=new byte[1+r.nextInt(16)];r.nextBytes(b);t.observe("k"+r.nextInt(40),b,now+=1);rest();}
         }));}
-        for(int i=0;i<300;i++){t.mark(Long.MAX_VALUE/2);if(t.stage()==3)t.reset();}
-        stop.set(true);
+        try{for(int i=0;i<300;i++){t.mark(Long.MAX_VALUE/2);if(t.stage()==3)t.reset();}}
+        finally{stop.set(true);}
         for(Future<?> f:fs)f.get(10,TimeUnit.SECONDS);
         ex.shutdown();
         check(t.stage()>=0&&t.stage()<=3);
@@ -107,7 +114,7 @@ final class StressChecks {
     }
     /** Many readers and writers on the shared table client apps read. */
     static void sensorsThreads() throws Exception{
-        ExecutorService ex=Executors.newFixedThreadPool(8);
+        ExecutorService ex=pool(8);
         AtomicBoolean stop=new AtomicBoolean();
         AtomicLong snaps=new AtomicLong(),errors=new AtomicLong();
         List<Future<?>> fs=new ArrayList<>();
@@ -123,10 +130,11 @@ final class StressChecks {
             while(!stop.get()){
                 try{Sensors.snapshot();Sensors.snapshot(new HashSet<>(Arrays.asList("stress0/k1","stress1/k2")));snaps.incrementAndGet();}
                 catch(RuntimeException e){errors.incrementAndGet();}
+                rest();
             }
         }));
-        for(int i=0;i<4;i++)fs.get(i).get(60,TimeUnit.SECONDS);
-        stop.set(true);
+        try{for(int i=0;i<4;i++)fs.get(i).get(60,TimeUnit.SECONDS);}
+        finally{stop.set(true);}
         for(Future<?> f:fs)f.get(10,TimeUnit.SECONDS);
         ex.shutdown();
         check(errors.get()==0);
