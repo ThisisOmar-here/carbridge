@@ -1,0 +1,3 @@
+<resources>
+    <string name="screen_reading">Reads the hybrid energy flow from Car Info\'s energy screen while it is open. Read only: it looks at Car Info and nothing else, and never taps or types.</string>
+</resources>

@@ -1,0 +1,24 @@
+name: Car report
+description: Tell us what CarBridge shows in your car, even if nothing works
+labels: [car report]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out your VIN, plate, location and phone names. Do not attach APKs from the screen.
+  - type: input
+    id: car
+    attributes: {label: Car, placeholder: "Make, model, year, market"}
+    validations: {required: true}
+  - type: input
+    id: unit
+    attributes: {label: Screen, placeholder: "Brand or seller name, Android version"}
+  - type: input
+    id: box
+    attributes: {label: CAN box and setting, placeholder: "Hiworld, Raise, Simple Soft... and the number or entry selected"}
+  - type: textarea
+    id: works
+    attributes: {label: "What changed when you opened a door or turned on the lights?", description: The source, the key and both values}
+    validations: {required: true}
+  - type: textarea
+    id: sources
+    attributes: {label: "What does the Sources panel say?"}

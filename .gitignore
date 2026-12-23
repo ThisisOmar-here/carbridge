@@ -1,0 +1,12 @@
+build/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pem
+local.properties
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

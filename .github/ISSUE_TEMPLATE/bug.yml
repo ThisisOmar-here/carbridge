@@ -1,0 +1,14 @@
+name: Bug
+description: Something crashes or shows a wrong value
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what did you expect?"}
+    validations: {required: true}
+  - type: input
+    id: where
+    attributes: {label: Car, screen and Android version}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to see it again}

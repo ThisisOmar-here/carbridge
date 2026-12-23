@@ -1,0 +1,53 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.car.bridge" android:versionName="1.19" android:versionCode="22">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.READ_LOGS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Bluetooth OBD adapters on Android 12 and later, and discovery on older versions -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- The head unit's car services and CAN box apps differ by maker: see them all to find the right one -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <uses-permission android:name="com.tw.carinfoservice.permission.USE_AIDL"/>
+    <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <queries><package android:name="com.can.activity"/><package android:name="com.jancar.services"/><package android:name="com.tw.carinfoservice"/><package android:name="com.hcn.autocan"/><package android:name="com.syu.ms"/></queries>
+    <application android:allowBackup="false" android:label="CarBridge" android:icon="@mipmap/bridge" android:roundIcon="@mipmap/bridge" android:theme="@style/App">
+        <activity android:name=".Main" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".Grant" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Dialog.NoActionBar"/>
+        <!-- Darb asks for the power menu here (Restart screen). Opens the menu only; the user picks Restart. -->
+        <receiver android:name=".PowerMenu" android:exported="true">
+            <intent-filter><action android:name="dev.car.bridge.POWER_MENU"/></intent-filter>
+        </receiver>
+        <receiver android:name=".Startup" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+        </receiver>
+        <service android:name=".Reader" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+        <service android:name=".CarInfoScreen" android:exported="false" android:label="CarBridge · Car Info energy screen"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/carinfo_screen"/>
+        </service>
+        <!-- Colour of Car Info's energy arrows (screen capture, only while that screen is open) -->
+        <service android:name=".ScreenColors" android:exported="false" android:foregroundServiceType="mediaProjection"/>
+        <activity android:name=".ScreenColors$ColorGrant" android:exported="false" android:excludeFromRecents="true"
+            android:noHistory="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <provider android:name=".Sensors" android:authorities="dev.car.bridge" android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>
